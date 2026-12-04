@@ -11,7 +11,7 @@ ARCHITECTURE test of Unite_control_tb is
     PORT(
         ADC_OE, PU_OE : IN std_logic;
         PU_LOAD, DAC_LOAD : OUT std_logic;
-        clk,rst : IN std_logic
+        clk,RESET : IN std_logic
     );
     end component;
 
@@ -20,7 +20,7 @@ ARCHITECTURE test of Unite_control_tb is
     SIGNAL PU_LOAD: std_logic;
     SIGNAL DAC_LOAD : std_logic;
     SIGNAL clk : std_logic;
-    SIGNAL rst : std_logic;
+    SIGNAL RESET : std_logic;
 
 
 BEGIN
@@ -33,7 +33,7 @@ BEGIN
             PU_LOAD => PU_LOAD,
             DAC_LOAD => DAC_LOAD,
             clk => clk,
-            rst => rst
+            RESET => RESET
     );
 
         
@@ -45,9 +45,9 @@ BEGIN
 
     reset : PROCESS
     BEGIN
-        rst <= '0'; wait for 18 ns; -- reset asynchrone
-        rst <= '1'; wait for 180 ns;
-        rst <= '0'; wait for 18 ns;
+        RESET <= '0'; wait for 18 ns; -- reset asynchrone
+        RESET <= '1'; wait for 180 ns;
+        RESET <= '0'; wait for 18 ns;
         for i in 1 to 500 loop 
             wait until rising_edge(clk);    
         end loop;
@@ -62,28 +62,25 @@ BEGIN
             wait until rising_edge(clk);    
         end loop;
     
-        wait for 3 ns;
+
         ADC_OE <= '0';
         PU_OE<='1';
         for i in 1 to 3 loop -- up pendant 35 T
             wait until rising_edge(clk);    
         end loop;
 
-        wait for 3 ns;
         ADC_OE <= '1';
         PU_OE<='0';
         for i in 1 to 3 loop -- up pendant 35 T
             wait until rising_edge(clk);    
         end loop;
 
-        wait for 3 ns;
         ADC_OE <= '1';
         PU_OE<='1';
         for i in 1 to 3 loop -- up pendant 35 T
             wait until rising_edge(clk);    
         end loop;
 
-       wait for 3 ns;
         ADC_OE <= '0';
         PU_OE<='0';
         for i in 1 to 3 loop -- up pendant 35 T
