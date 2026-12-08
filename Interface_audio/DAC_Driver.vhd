@@ -1,14 +1,7 @@
--- testbench du DAC
 library IEEE;
 use IEEE.std_logic_1164.all;
 
-ENTITY DAC_Driver_tb IS
-END DAC_Driver_tb;
-
-ARCHITECTURE test of DAC_Driver_tb is
-
-
-    component DAC_driver
+Entity DAC_driver is
     PORT(
         DAC_SDIN : OUT std_logic;
         OE : OUT std_logic;
@@ -17,98 +10,96 @@ ARCHITECTURE test of DAC_Driver_tb is
         SDATAL_DAC, SDATAR_DAC: IN std_logic_vector(23 downto 0);
         DAC_LOAD : IN std_logic
     );
-    end component;
+END DAC_driver;
 
-    SIGNAL DAC_SDIN : std_logic;
-    SIGNAL OE : std_logic;
-    SIGNAL DAC_LRCK: std_logic;
-    SIGNAL DAC_SCLK : std_logic;
-    SIGNAL RESET : std_logic;
-    SIGNAL SDATAL_DAC : std_logic_vector(23 downto 0);
-    SIGNAL SDATAR_DAC : std_logic_vector(23 downto 0);
-    SIGNAL DAC_LOAD : std_logic;
+ARCHITECTURE behavioral OF DAC_driver IS
+
+TYPE liste_etat IS (E0,E1,E2,E3);
+SIGNAL etat : liste_etat;
+SIGNAL compteur : INTEGER RANGE 0 TO 23 := 0;
 
 BEGIN
 
-
-    -- branchage DAC
-    DAC_Driver : DAC_driver
-    port map(
-            DAC_SDIN => DAC_SDIN,
-            OE => OE,
-            DAC_LRCK => DAC_LRCK,
-            DAC_SCLK => DAC_SCLK,
-            RESET => RESET,
-            SDATAL_DAC => SDATAL_DAC,
-            SDATAR_DAC => SDATAR_DAC,
-            DAC_LOAD => DAC_LOAD
-    );
-
-    gene_sclk : PROCESS
+    P1 : process (DAC_SCLK, RESET)
     BEGIN
-        DAC_SCLK <= '1'; wait for 5 ns;
-        DAC_SCLK <= '0'; wait for 5 ns;
-    END PROCESS gene_clk;  
-
-    gene_rlck : PROCESS
-    BEGIN
-        DAC_LRCK <= '1'; wait for 120 ns;
-        DAC_LRCK <= '0'; wait for 120 ns;
-    END PROCESS gene_clk;  
+        IF RESET ='1' THEN etat <= E0;
         
-    traitement_test : PROCESS
+        ELSIF rising_edge(DAC_SCLK) THEN
+            CASE etat IS
+                WHEN E0 => IF DAC_LOAD ='1' THEN etat <= E1; END IF;
+
+                WHEN E1 => IF DAC_LRCK <= '1' THEN etat <= E2;
+                    ELSIF DAC_LRCK <= '0' THEN etat <= E3;END IF;
+                
+                WHEN E2 =>
+                    IF DAC_LOAD = '0' THEN
+                        etat <= E0;
+                    ELSIF DAC_LRCK <= '0' THEN
+                        etat <= E3;
+                    END IF;
+
+                WHEN E3 =>
+                    IF DAC_LOAD = '0' THEN
+                        etat <= E0;
+                    ELSIF DAC_LRCK <= '1' THEN
+                        etat <= E2;
+                    END IF;
+
+                WHEN others => etat <= E0;
+            END CASE;
+        END IF;
+    END process P1;
+
+    P2 : PROCESS(DAC_SCLK, RESET)
     BEGIN
 
-        SDATAL_DAC <= '1'
-        SDATAR_DAC <= '1'
-        for i in 1 to 3 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+        IF RESET ='1' THEN 
+            OE <= '0';
+            DAC_SDIN <= '0';
 
-        DAC_LOAD <= '1'
-        for i in 1 to 3 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+        ELSIF rising_edge(DAC_SCLK) THEN
 
-        --
-        RESET <= '1'
-        DAC_LOAD <= '1'
-        for i in 1 to 3 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+            IF etat = E0 THEN
+                OE <= '0';
+                DAC_SDIN <= '0';
 
-        --
-        RESET <= '0'
-        DAC_LOAD <= '0'
-        for i in 1 to 3 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+            ELSIF etat = E1 THEN
+                OE <= '0';
+                DAC_SDIN <= '0';
 
-        SDATAL_DAC <= '0'
-        SDATAR_DAC <= '0'
-        for i in 1 to 3 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+            ELSIF etat = E2 THEN
+                OE <= '1';
+                DAC_SDIN <= SDATAL_DAC(23 - compteur);
 
-        --
-        DAC_LOAD <= '1'
-        SDATAL_DAC <= '1'
-        SDATAR_DAC <= '0'
-        for i in 1 to 24 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+            ELSIF etat = E3 THEN
+                OE <= '1';
+                DAC_SDIN <= SDATAR_DAC(23 - compteur);
 
-        SDATAL_DAC <= '0'
-        SDATAR_DAC <= '1'
-        for i in 1 to 24 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+            ELSE
+                OE <= '0';
+                DAC_SDIN <= '0';
 
-        SDATAL_DAC <= '0'
-        SDATAR_DAC <= '0'
-        for i in 1 to 24 loop 
-            wait until rising_edge(DAC_SCLK);    
-        end loop;
+            END IF;
+        END IF;
+    END PROCESS P2;
 
-    END PROCESS traitement_test;  
-END test;
+
+
+    P3_compteur : PROCESS(DAC_SCLK, RESET) 
+    BEGIN
+
+        IF RESET ='1' THEN compteur <= 0;
+
+        ELSIF rising_edge(DAC_SCLK) THEN
+
+            IF compteur = 23 THEN
+                compteur <= 0;
+
+            ELSE
+                compteur <= compteur + 1;
+
+            END IF;
+        END IF;
+    END PROCESS P3_compteur;
+
+END behavioral;
