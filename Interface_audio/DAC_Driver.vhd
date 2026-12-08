@@ -17,31 +17,32 @@ ARCHITECTURE behavioral OF DAC_driver IS
 TYPE liste_etat IS (E0,E1,E2,E3);
 SIGNAL etat : liste_etat;
 SIGNAL compteur : INTEGER RANGE 0 TO 23 := 0;
+SIGNAL lrck_prev : std_logic := '0';
 
 BEGIN
 
     P1 : process (DAC_SCLK, RESET)
     BEGIN
         IF RESET ='1' THEN etat <= E0;
-        
+
         ELSIF rising_edge(DAC_SCLK) THEN
             CASE etat IS
                 WHEN E0 => IF DAC_LOAD ='1' THEN etat <= E1; END IF;
 
-                WHEN E1 => IF DAC_LRCK <= '1' THEN etat <= E2;
-                    ELSIF DAC_LRCK <= '0' THEN etat <= E3;END IF;
-                
+                WHEN E1 => IF DAC_LRCK = '1' THEN etat <= E2;
+                    ELSIF DAC_LRCK = '0' THEN etat <= E3;END IF;
+
                 WHEN E2 =>
                     IF DAC_LOAD = '0' THEN
                         etat <= E0;
-                    ELSIF DAC_LRCK <= '0' THEN
+                    ELSIF DAC_LRCK = '0' THEN
                         etat <= E3;
                     END IF;
 
                 WHEN E3 =>
                     IF DAC_LOAD = '0' THEN
                         etat <= E0;
-                    ELSIF DAC_LRCK <= '1' THEN
+                    ELSIF DAC_LRCK = '1' THEN
                         etat <= E2;
                     END IF;
 
@@ -53,7 +54,7 @@ BEGIN
     P2 : PROCESS(DAC_SCLK, RESET)
     BEGIN
 
-        IF RESET ='1' THEN 
+        IF RESET ='1' THEN
             OE <= '0';
             DAC_SDIN <= '0';
 
@@ -85,20 +86,26 @@ BEGIN
 
 
 
-    P3_compteur : PROCESS(DAC_SCLK, RESET) 
+    P3_compteur : PROCESS(DAC_SCLK, RESET)
     BEGIN
 
-        IF RESET ='1' THEN compteur <= 0;
+        IF RESET ='1' THEN
+            compteur  <= 0;
+            lrck_prev <= '0';
 
         ELSIF rising_edge(DAC_SCLK) THEN
 
-            IF compteur = 23 THEN
+            IF (lrck_prev = '0' AND DAC_LRCK = '1') THEN
+                compteur <= 0;
+            ELSIF compteur = 23 THEN
                 compteur <= 0;
 
             ELSE
                 compteur <= compteur + 1;
 
             END IF;
+
+            lrck_prev <= DAC_LRCK;
         END IF;
     END PROCESS P3_compteur;
 
