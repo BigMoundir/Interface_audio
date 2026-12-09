@@ -8,7 +8,7 @@ Entity DAC_driver is
         DAC_LRCK, DAC_SCLK: IN std_logic;
         RESET:IN std_logic;
         SDATAL_DAC, SDATAR_DAC: IN std_logic_vector(23 downto 0);
-        DAC_LOAD : IN std_logic
+        LOAD : IN std_logic
     );
 END DAC_driver;
 
@@ -27,20 +27,20 @@ BEGIN
 
         ELSIF rising_edge(DAC_SCLK) THEN
             CASE etat IS
-                WHEN E0 => IF DAC_LOAD ='1' THEN etat <= E1; END IF;
+                WHEN E0 => IF LOAD ='1' THEN etat <= E1; END IF;
 
                 WHEN E1 => IF DAC_LRCK = '1' THEN etat <= E2;
                     ELSIF DAC_LRCK = '0' THEN etat <= E3;END IF;
 
                 WHEN E2 =>
-                    IF DAC_LOAD = '0' THEN
+                    IF LOAD = '0' THEN
                         etat <= E0;
                     ELSIF DAC_LRCK = '0' THEN
                         etat <= E3;
                     END IF;
 
                 WHEN E3 =>
-                    IF DAC_LOAD = '0' THEN
+                    IF LOAD = '0' THEN
                         etat <= E0;
                     ELSIF DAC_LRCK = '1' THEN
                         etat <= E2;
