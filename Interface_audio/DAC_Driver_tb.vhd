@@ -124,6 +124,8 @@ BEGIN
         for i in 1 to 48 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
+        
+        wait;
 
     END PROCESS traitement_test;
 END test;
