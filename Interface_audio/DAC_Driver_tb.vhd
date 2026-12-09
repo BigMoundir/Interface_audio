@@ -15,7 +15,7 @@ ARCHITECTURE test of DAC_Driver_tb is
         DAC_LRCK, DAC_SCLK: IN std_logic;
         RESET:IN std_logic;
         SDATAL_DAC, SDATAR_DAC: IN std_logic_vector(23 downto 0);
-        DAC_LOAD : IN std_logic
+        LOAD : IN std_logic
     );
     end component;
 
@@ -26,7 +26,7 @@ ARCHITECTURE test of DAC_Driver_tb is
     SIGNAL RESET : std_logic;
     SIGNAL SDATAL_DAC : std_logic_vector(23 downto 0);
     SIGNAL SDATAR_DAC : std_logic_vector(23 downto 0);
-    SIGNAL DAC_LOAD : std_logic;
+    SIGNAL LOAD : std_logic;
 
 BEGIN
 
@@ -41,7 +41,7 @@ BEGIN
             RESET => RESET,
             SDATAL_DAC => SDATAL_DAC,
             SDATAR_DAC => SDATAR_DAC,
-            DAC_LOAD => DAC_LOAD
+            LOAD => LOAD
     );
 
     gene_sclk : PROCESS
@@ -61,7 +61,7 @@ BEGIN
 
         -- on reset tout, rien a envoyer
         RESET <= '1';
-        DAC_LOAD <= '0';
+        LOAD <= '0';
         SDATAL_DAC <= (others => '0');
         SDATAR_DAC <= (others => '0');
         for i in 1 to 3 loop
@@ -75,7 +75,7 @@ BEGIN
         end loop;
 
         -- test 1 - tout a 1 a gauche / tout a 0 a droite pour voir si les 2 canaux sont bien separes
-        DAC_LOAD <= '1';
+        LOAD <= '1';
         SDATAL_DAC <= (others => '1');
         SDATAR_DAC <= (others => '0');
         for i in 1 to 48 loop
@@ -104,13 +104,13 @@ BEGIN
         end loop;
 
         -- test 5 LOAD a 0 -> on charge plus rien, la sortie doit retomber a 0
-        DAC_LOAD <= '0';
+        LOAD <= '0';
         for i in 1 to 24 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
 
         -- Test 6 : reset en plein milieu pour voir si ca se resynchronise bien apres
-        DAC_LOAD <= '1';
+        LOAD <= '1';
         SDATAL_DAC <= "000100100011010001010110";
         SDATAR_DAC <= "101010111100110111101111";
         for i in 1 to 15 loop
