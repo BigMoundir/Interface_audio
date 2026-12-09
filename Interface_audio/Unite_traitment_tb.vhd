@@ -6,27 +6,27 @@ end ut_tb;
 
 architecture sim of ut_tb is
 
-    signal left_IN, right_IN :  std_logic_vector(23 downto 0) := (others => '0');
-    signal left_OUT, right_OUT : std_logic_vector(23 downto 0);
+    signal SDATAL_ADC, SDATAR_ADC :  std_logic_vector(23 downto 0) := (others => '0');
+    signal SDATAL_DAC, SDATAR_DAC : std_logic_vector(23 downto 0);
     signal OE :  std_logic ;
-    signal LOAD : std_logic :='0';
+    signal SW : std_logic :='0';
     signal clk :  std_logic :='0';
-    signal rst :  std_logic :='1';
+    signal RESET :  std_logic :='1';
     signal COM : std_logic_vector(7 downto 0) :=x"00";
 
 begin
 
     uut: entity work.unite_traitement
         port map (
-        left_IN => left_IN,
-        right_IN => right_IN,
-        left_OUT => left_OUT,
-        right_OUT => right_OUT,
+        SDATAL_ADC => SDATAL_ADC,
+        SDATAR_ADC => SDATAR_ADC,
+        SDATAL_DAC => SDATAL_DAC,
+        SDATAR_DAC => SDATAR_DAC,
         OE => OE,
-        LOAD => LOAD,
+        SW => SW,
         clk => clk,
         COM => COM,
-        rst => rst
+        RESET => RESET
 
         );
 
@@ -35,19 +35,19 @@ begin
     -- reset for 100 ns, then released
     process
     begin
-        rst <= '1';
+        RESET <= '1';
         wait for 100 ns;
-        rst <= '0';
+        RESET <= '0';
         wait;
     end process;
     process
     begin
-        left_IN <=  x"666666";
-        right_IN <= x"777777";
-        LOAD <= '0';
+        SDATAL_ADC <=  x"666666";
+        SDATAR_ADC <= x"777777";
+        SW <= '0';
         wait for 100 ns;
         wait until rising_edge(clk);
-        load <='1';
+        SW <='1';
         wait for 100 ns;
         wait until rising_edge(clk);
         COM <= x"01";
