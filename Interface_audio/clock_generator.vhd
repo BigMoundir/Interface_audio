@@ -13,9 +13,9 @@ entity clock_generator is
 Port ( 
 reset : in std_logic;
 clk_100MHz : in std_logic;          
-clk_lrck : out std_logic;
-clkm_clk : out std_logic;
-clks_clk : out std_logic);
+ADDA_LRCK : out std_logic;
+ADDA_MCLK : out std_logic;
+ADDA_SCLK : out std_logic);
 end clock_generator;
 
 architecture Behavioral of clock_generator is
@@ -26,9 +26,9 @@ begin
 
 -- synchronisation de l'horloge 100 Hz sur l'horloge principale
 --	(celle de la carte) de 100 MHz
-clk_lrck <= clk_2048_int;
-clks_clk <= clk_32_int;
-clkm_clk <= clk_8_int;
+ADDA_LRCK <= clk_2048_int;
+ADDA_SCLK <= clk_32_int;
+ADDA_MCLK <= clk_8_int;
 		
 		
    divise_2048: process(clk_100MHz,reset)
