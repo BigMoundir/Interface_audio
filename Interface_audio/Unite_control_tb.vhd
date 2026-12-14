@@ -43,7 +43,7 @@ BEGIN
         SCLK <= '0'; wait for 5 ns;
     END PROCESS gene_SCLK;  
 
-    reset : PROCESS
+    gene_reset : PROCESS
     BEGIN
         RESET <= '0'; wait for 18 ns; -- reset asynchrone
         RESET <= '1'; wait for 180 ns;
@@ -52,7 +52,7 @@ BEGIN
             wait until rising_edge(SCLK);    
         end loop;
         wait for 3 ns;
-    END PROCESS reset;   
+    END PROCESS gene_reset;   
 
     traitement_test : PROCESS
     BEGIN
