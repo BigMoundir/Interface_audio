@@ -1,34 +1,29 @@
-
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
-ENTITY PMOD IS
+ENTITY Archi_pmod IS
 PORT(
-
     CLOCK : IN std_logic;
     RESET : IN std_logic;
 
-    SW : IN std_logic_vector(7 downto 0); --voir avec Yassine a quoi ca sert 
-                                        -- pas sure que ça soit ici qu il faut le definir 
-
+    SW : IN std_logic_vector(7 downto 0);
+                                        
     ADC_SDOUT : IN std_logic;
-
     DAC_SDIN : OUT std_logic;
 
-    ADDA_MCLK : OUT std_logic; -- renommer dans mon adc driver 
+    ADDA_MCLK : OUT std_logic; 
     ADDA_LRCK : OUT std_logic;
     ADDA_SCLK : OUT std_logic;
 
     DAC_OE : OUT std_logic;
 
-    CLK_1Hz : OUT std_logic; -- voir avec Yassine pour qu il explique le fonctionnement des horloges 
+    CLK_1Hz : OUT std_logic; 
     CLK_10Hz : OUT std_logic
 );
-END PMOD;
+END Archi_pmod;
 
 
-ARCHITECTURE structural OF PMOD IS
-
+ARCHITECTURE structural OF Archi_pmod IS
 
 -- =====================================================
 -- ADC DRIVER
@@ -37,10 +32,9 @@ ARCHITECTURE structural OF PMOD IS
 COMPONENT ADC_Driver
 PORT(
     ADC_SDOUT : IN std_logic;
-    LRCK, SCLK : IN std_logic;
-    rst : IN std_logic;
-
-    left, right : OUT std_logic_vector(23 downto 0);
+    ADC_LRCK, ADC_SCLK : IN std_logic;
+    RESET : IN std_logic;
+    SDATAL_ADC, SDATAR_ADC : OUT std_logic_vector(23 downto 0);
     OE : OUT std_logic
 );
 END COMPONENT;
@@ -50,15 +44,14 @@ END COMPONENT;
 -- DAC DRIVER
 -- =====================================================
 
-COMPONENT DAC_Driver -- voir avec mateo si il a bien renommer comme ca 
+COMPONENT DAC_driver 
 PORT(
     DAC_SDIN : OUT std_logic;
-    LRCK, SCLK : IN std_logic;
-    rst : IN std_logic;
-
-    left, right : IN std_logic_vector(23 downto 0);
-    LOAD : IN std_logic;
-    OE : OUT std_logic
+    OE : OUT std_logic;
+    DAC_LRCK, DAC_SCLK: IN std_logic;
+    RESET:IN std_logic;
+    SDATAL_DAC, SDATAR_DAC: IN std_logic_vector(23 downto 0);
+    LOAD : IN std_logic
 );
 END COMPONENT;
 
@@ -69,14 +62,12 @@ END COMPONENT;
 
 COMPONENT Unite_traitement
 PORT(
-    left_IN, right_IN : IN std_logic_vector(23 downto 0);
-    left_OUT, right_OUT : OUT std_logic_vector(23 downto 0);
-
+    SDATAL_ADC, SDATAR_ADC: IN std_logic_vector(23 downto 0);
+    SDATAL_DAC, SDATAR_DAC: OUT std_logic_vector(23 downto 0);
     OE : OUT std_logic;
     LOAD : IN std_logic;
-
-    clk, rst : IN std_logic;
-    SW : IN std_logic_vector(7 downto 0)
+    CLK,RESET : IN std_logic;
+    SW :IN std_logic_vector(7 downto 0)
 );
 END COMPONENT;
 
@@ -88,28 +79,11 @@ END COMPONENT;
 COMPONENT Unite_control
 PORT(
     ADC_OE, PU_OE : IN std_logic;
-
     PU_LOAD, DAC_LOAD : OUT std_logic;
-
-    clk, rst : IN std_logic
+    SCLK,RESET : IN std_logic
 );
 END COMPONENT;
 
-
--- =====================================================
--- TIMER
--- =====================================================
-
-COMPONENT Timer
-PORT(
-    CLOCK : IN std_logic;
-    RESET : IN std_logic;
-
-    ADDA_MCLK : OUT std_logic;
-    ADDA_SCLK : OUT std_logic;
-    ADDA_LRCK : OUT std_logic
-);
-END COMPONENT;
 
 
 -- =====================================================
@@ -117,13 +91,15 @@ END COMPONENT;
 -- =====================================================
 
 COMPONENT Clock_generator
-PORT(
-    CLK_100MHz : IN std_logic;
-    RESET : IN std_logic;
-
-    CLK_1Hz : OUT std_logic;
-    CLK_10Hz : OUT std_logic
-);
+	Port (  
+		reset : in std_logic;
+		clk_1Hz : out std_logic;
+		clk_10Hz : out std_logic;
+		clk_100MHz : in std_logic;           
+		ADDA_LRCK : out std_logic;
+		ADDA_MCLK : out std_logic;
+		ADDA_SCLK : out std_logic
+	);
 END COMPONENT;
 
 
@@ -159,13 +135,12 @@ BEGIN
 
 ADC : ADC_Driver
 PORT MAP(
-    SD_OUT => ADC_SDOUT,
-    LRCK => s_ADDA_LRCK,
-    SCLK => s_ADDA_SCLK,
-    rst => RESET,
-
-    left => SDATAL_ADC,
-    right => SDATAR_ADC,
+    ADC_SDOUT => ADC_SDOUT,
+    ADC_LRCK => s_ADDA_LRCK,
+    ADC_SCLK => s_ADDA_SCLK,
+    RESET => RESET,
+    SDATAL_ADC => SDATAL_ADC,
+    SDATAR_ADC => SDATAR_ADC,
     OE => ADC_OE
 );
 
@@ -176,15 +151,15 @@ PORT MAP(
 
 DAC : DAC_Driver
 PORT MAP(
-    SD_IN => DAC_SDIN,
-    LRCK => s_ADDA_LRCK,
-    SCLK => s_ADDA_SCLK,
-    rst => RESET,
+    DAC_SDIN => DAC_SDIN,
+    OE => DAC_OE,
+    DAC_LRCK => s_ADDA_LRCK,
+    DAC_SCLK => s_ADDA_SCLK,
+    RESET => RESET,
+    SDATAL_DAC => SDATAL_DAC,
+    SDATAR_DAC => SDATAR_DAC,
+    LOAD => DAC_LOAD
 
-    left => SDATAL_DAC,
-    right => SDATAR_DAC,
-    LOAD => DAC_LOAD,
-    OE => DAC_OE
 );
 
 
@@ -194,17 +169,17 @@ PORT MAP(
 
 UT : Unite_traitement
 PORT MAP(
-    left_IN => SDATAL_ADC,
-    right_IN => SDATAR_ADC,
+    SDATAL_ADC => SDATAL_ADC,
+    SDATAR_ADC => SDATAR_ADC,
 
-    left_OUT => SDATAL_DAC,
-    right_OUT => SDATAR_DAC,
+    SDATAL_DAC => SDATAL_DAC,
+    SDATAR_DAC => SDATAR_DAC,
 
     OE => PU_OE,
     LOAD => PU_LOAD,
 
-    clk => s_ADDA_SCLK,
-    rst => RESET,
+    CLK => s_ADDA_SCLK,
+    RESET => RESET,
 
     SW => SW
 );
@@ -218,28 +193,13 @@ UC : Unite_control
 PORT MAP(
     ADC_OE => ADC_OE,
     PU_OE => PU_OE,
-
     PU_LOAD => PU_LOAD,
     DAC_LOAD => DAC_LOAD,
-
-    clk => s_ADDA_SCLK,
-    rst => RESET
+    SCLK => s_ADDA_SCLK,
+    RESET => RESET
 );
 
 
--- =====================================================
--- TIMER
--- =====================================================
-
-TIMER_INST : Timer
-PORT MAP(
-    CLOCK => CLOCK,
-    RESET => RESET,
-
-    ADDA_MCLK => s_ADDA_MCLK,
-    ADDA_SCLK => s_ADDA_SCLK,
-    ADDA_LRCK => s_ADDA_LRCK
-);
 
 
 -- =====================================================
@@ -250,9 +210,11 @@ CLK_G : Clock_generator
 PORT MAP(
     CLK_100MHz => CLOCK,
     RESET => RESET,
-
-    CLK_1Hz => s_CLK_1Hz,
-    CLK_10Hz => s_CLK_10Hz
+	clk_1Hz => s_CLK_1Hz,
+	clk_10Hz => s_CLK_10Hz,
+    ADDA_MCLK => s_ADDA_MCLK,
+    ADDA_SCLK => s_ADDA_SCLK,
+    ADDA_LRCK => s_ADDA_LRCK
 );
 
 
