@@ -9,10 +9,10 @@ architecture sim of ut_tb is
     signal SDATAL_ADC, SDATAR_ADC :  std_logic_vector(23 downto 0) := (others => '0');
     signal SDATAL_DAC, SDATAR_DAC : std_logic_vector(23 downto 0);
     signal OE :  std_logic ;
-    signal SW : std_logic :='0';
+    signal LOAD : std_logic :='0';
     signal clk :  std_logic :='0';
     signal RESET :  std_logic :='1';
-    signal COM : std_logic_vector(7 downto 0) :=x"00";
+    signal SW : std_logic_vector(7 downto 0) :=x"00";
 
 begin
 
@@ -25,7 +25,7 @@ begin
         OE => OE,
         SW => SW,
         clk => clk,
-        COM => COM,
+        LOAD => LOAD,
         RESET => RESET
 
         );
@@ -44,28 +44,25 @@ begin
     begin
         SDATAL_ADC <=  x"666666";
         SDATAR_ADC <= x"777777";
-        SW <= '0';
+        LOAD <= '0';
         wait for 100 ns;
         wait until rising_edge(clk);
-        SW <='1';
+        LOAD <='1';
         wait for 100 ns;
         wait until rising_edge(clk);
-        COM <= x"01";
+        SW <= x"01";
         wait for 100 ns;
-        COM <= x"02";
-        wait for 100 ns;
-        wait until rising_edge(clk);
-        COM <= x"03";
-        wait for 100 ns;
-        COM <= x"04";
+        SW <= x"02";
         wait for 100 ns;
         wait until rising_edge(clk);
-        COM <= x"05";
+        SW <= x"03";
+        wait for 100 ns;
+        SW <= x"04";
+        wait for 100 ns;
+        wait until rising_edge(clk);
+        SW <= x"05";
         wait for 100 ns;
                 
     end process;
 
 end sim;
-
-
-
