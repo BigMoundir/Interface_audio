@@ -1,3 +1,4 @@
+
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
@@ -14,6 +15,10 @@ PORT(
     ADDA_MCLK : OUT std_logic; 
     ADDA_LRCK : OUT std_logic;
     ADDA_SCLK : OUT std_logic;
+
+    ADIN_MCLK : OUT std_logic;
+    ADIN_LRCK : OUT std_logic;
+    ADIN_SCLK : OUT std_logic;
 
     DAC_OE : OUT std_logic;
 
@@ -225,6 +230,10 @@ PORT MAP(
 ADDA_MCLK <= s_ADDA_MCLK;
 ADDA_SCLK <= s_ADDA_SCLK;
 ADDA_LRCK <= s_ADDA_LRCK;
+
+ADIN_MCLK <= s_ADDA_MCLK;
+ADIN_SCLK <= s_ADDA_SCLK;
+ADIN_LRCK <= s_ADDA_LRCK;
 
 CLK_1Hz <= s_CLK_1Hz;
 CLK_10Hz <= s_CLK_10Hz;
