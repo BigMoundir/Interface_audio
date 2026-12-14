@@ -32,8 +32,6 @@ BEGIN
                 WHEN E1 => IF DAC_LRCK = '1' THEN etat <= E2;
                     ELSIF DAC_LRCK = '0' THEN etat <= E3;END IF;
 
-                -- une fois lance on reste en E2/E3 : le DAC a besoin d'un flux continu,
-                -- sinon on coupait le debut d'un canal quand LOAD retombait
                 WHEN E2 =>
                     IF DAC_LRCK = '0' THEN
                         etat <= E3;
@@ -56,8 +54,6 @@ BEGIN
             OE <= '0';
             DAC_SDIN <= '0';
 
-        -- le CS4344 lit SDIN sur front montant (setup/hold 20 ns dans la doc)
-        -- donc on change la donnee sur le front descendant
         ELSIF falling_edge(DAC_SCLK) THEN
 
             IF etat = E0 THEN
@@ -95,8 +91,6 @@ BEGIN
 
         ELSIF rising_edge(DAC_SCLK) THEN
 
-            -- remise a 0 a chaque changement de LRCK (gauche ET droite)
-            -- avant c'etait que sur le front montant -> decalage de 8 bits avec 32 SCLK par canal
             IF (lrck_prev /= DAC_LRCK) THEN
                 compteur <= 0;
             ELSIF compteur = 23 THEN
