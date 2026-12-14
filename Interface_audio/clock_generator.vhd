@@ -10,14 +10,15 @@ LIBRARY ieee;
 USE ieee.std_logic_1164.all;
  
 entity clock_generator is
-Port (  
-reset : in std_logic;
-clk_1Hz : out std_logic;
-clk_10Hz : out std_logic;
-clk_100MHz : in std_logic;           
-ADDA_LRCK : out std_logic;
-ADDA_MCLK : out std_logic;
-ADDA_SCLK : out std_logic);
+	Port (  
+		reset : in std_logic;
+		clk_1Hz : out std_logic;
+		clk_10Hz : out std_logic;
+		clk_100MHz : in std_logic;           
+		ADDA_LRCK : out std_logic;
+		ADDA_MCLK : out std_logic;
+		ADDA_SCLK : out std_logic
+	);
 end clock_generator;
  
 architecture Behavioral of clock_generator is
@@ -45,6 +46,7 @@ clk_1Hz   <= clk_1Hz_int;
     begin
         if reset = '1' then
             clk_2048_int <= '0';
+			count_2048 <= 0;
         elsif rising_edge(clk_100MHz) then
             if (count_2048 < 2047)then  
                 count_2048 <= count_2048 +1;
@@ -64,6 +66,7 @@ clk_1Hz   <= clk_1Hz_int;
     begin
         if reset = '1' then
             clk_32_int <= '0';
+            count_32 <= 0;
         elsif rising_edge(clk_100MHz) then
             if (count_32 < 31)then  
                 count_32 <= count_32 +1;
