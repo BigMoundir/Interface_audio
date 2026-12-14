@@ -52,8 +52,8 @@ BEGIN
 
     gene_rlck : PROCESS
     BEGIN
-        DAC_LRCK <= '1'; wait for 240 ns; -- 240ns = 24 SCLK par phase (il faut 24 bits)
-        DAC_LRCK <= '0'; wait for 240 ns;
+        DAC_LRCK <= '1'; wait for 320 ns; -- 320ns = 32 SCLK par phase comme le clock_generator
+        DAC_LRCK <= '0'; wait for 320 ns;
     END PROCESS gene_rlck;
 
     traitement_test : PROCESS
@@ -78,34 +78,34 @@ BEGIN
         LOAD <= '1';
         SDATAL_DAC <= (others => '1');
         SDATAR_DAC <= (others => '0');
-        for i in 1 to 48 loop
+        for i in 1 to 64 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
 
         -- test 2 : juste le MSB a gauche, juste le LSB a droite -> verifie l'ordre MSB LSB
         SDATAL_DAC <= "100000000000000000000000";
         SDATAR_DAC <= "000000000000000000000001";
-        for i in 1 to 48 loop
+        for i in 1 to 64 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
 
         -- test 3 motif alterne (1010...) pour voir si des bits se collent ou s'inversent
         SDATAL_DAC <= "101010101010101010101010";
         SDATAR_DAC <= "010101010101010101010101"; 
-        for i in 1 to 48 loop
+        for i in 1 to 64 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
 
         -- test 4 deux valeurs differentes L et R
         SDATAL_DAC <= "000011110000111100001111";
         SDATAR_DAC <= "111100001111000011110000";
-        for i in 1 to 48 loop
+        for i in 1 to 64 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
 
-        -- test 5 LOAD a 0 -> on charge plus rien, la sortie doit retomber a 0
+        -- test 5 LOAD a 0 -> le driver continue d'envoyer la derniere valeur
         LOAD <= '0';
-        for i in 1 to 24 loop
+        for i in 1 to 32 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
 
@@ -121,7 +121,7 @@ BEGIN
             wait until rising_edge(DAC_SCLK);
         end loop;
         RESET <= '0';--ca doit repartir propre
-        for i in 1 to 48 loop
+        for i in 1 to 64 loop
             wait until rising_edge(DAC_SCLK);
         end loop;
         
